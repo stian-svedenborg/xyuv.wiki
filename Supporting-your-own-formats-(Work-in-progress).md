@@ -53,16 +53,19 @@ JSON definitions looks very much like Python definitions of the similar construc
 #### types
 
 A string is started and ended with single or double quotes:
+    
     "a string"
     'another string'
     """ a fancy string
      which may even have line breaks"""
 
 Integers are written as regular numbers
+    
     23
     -5
 
 Floating point numbers can be written as integers, scientific notation or with a . (dot).
+    
     3.14
     6
     4.2e1
@@ -70,6 +73,7 @@ Floating point numbers can be written as integers, scientific notation or with a
 #### dictionaries 
 
 Dictionaries are contained in curly brackets and key : value pairs are separated by commas.
+
     {
        key : value,
        key : value
@@ -78,6 +82,7 @@ Dictionaries are contained in curly brackets and key : value pairs are separated
 #### arrays
 
 Arrays are contained in square brackets and values are separated by commas.
+
     [ 1, 2, 3, 4, 5 ]
     [ { "a" : 1 }, {"b" : 2} ]
 
@@ -98,8 +103,30 @@ This field is **MANDATORY**.
 
 The _origin_ field is a single string which may have one of the following values.
 
+    "origin" : <"upper_left"|"lower_left">
+
+It can have the following values:
+
 * "upper_left" - Coordinate (0,0) is in the upper left hand corner of the image.
 * "lower_left" - Coordinate (0,0) is in the lower left hand corner of the image. 
 
+
 If the image is upper left it means that the first line of data in your raw buffer corresponds to the top row of pixels/blocks in your image.
 
+### planes
+This field is **MANDATORY**.
+
+The planes field is an array of dictionaries describing a plane. The fields of each plane-dictionary are:
+
+     [
+         {
+             "base_offset"  : <minicalc>,
+             "line_stride"  : <minicalc>,
+             "plane_size"   : <minicalc>,
+             "block_stride" : <int>,
+             "interleave_pattern" : <"NO_INTERLEAVING"|"INTERLEAVE_1_3_5__0_2_4"|INTERLEAVE_0_2_4__1_3_5">
+         },
+         {...}
+     ]
+
+<minicalc>
