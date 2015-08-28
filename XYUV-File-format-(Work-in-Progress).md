@@ -8,7 +8,7 @@ The core feature of libxyuv is the xyuv file format. It is designed to be a form
 
 The primary goal of the library is to be able to encode all YUVA and RGBA raw images that are "out there", if you have another raw format, YUV, RGB or possibly another that could fit into this library without too much redesign. Feel free to drop me a comment and I'll consider supporting it for a second version of the format.
 
-A note of caution: The details below can be daunting, the description of an image is abstract and at times hard to wrap your head around. Don't worry to much, there is already quite a number of formats supported by the library and that can be both generated and rad without having to worry too much about the nitty-gritty details of the file format.
+**A note of caution: The details below can be daunting, the description of an image is abstract and at times hard to wrap your head around. Don't worry to much, there is already quite a number of formats supported by the library and that can be both generated and rad without having to worry too much about the nitty-gritty details of the file format.**
 
 ## Into the Details.
 
