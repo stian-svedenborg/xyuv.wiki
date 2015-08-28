@@ -118,7 +118,7 @@ This field is **MANDATORY**.
 
 The planes field is an array of dictionaries describing a plane. The fields of each plane-dictionary are:
 
-     [
+     "planes" : [
          {
              "base_offset"  : <minicalc>,
              "line_stride"  : <minicalc>,
@@ -129,4 +129,4 @@ The planes field is an array of dictionaries describing a plane. The fields of e
          {...}
      ]
 
-<minicalc>
+`<minicalc>` values are strings that are interpreted using an internal tool in libxyuv. For a complete definition of the available syntax, please refer to the wiki page on [MiniCalc]
