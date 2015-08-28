@@ -1,4 +1,4 @@
-# The XYUV File Format
+# The XYUV File Format (Work in Progress)
 
 The core feature of libxyuv is the xyuv file format. It is designed to be a format able to encode almost any raw image format you can imagine. Given the following assumptions:
 
