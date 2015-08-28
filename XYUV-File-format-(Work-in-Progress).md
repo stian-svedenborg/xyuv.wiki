@@ -1,12 +1,12 @@
 # The XYUV File Format (Work in Progress)
 
-The core feature of libxyuv is the xyuv file format. It is designed to be a format able to encode almost any raw image format you can imagine. Given the following assumptions:
+The core feature of libxyuv is the xyuv file format. It is designed to be a format able to encode almost any YUV (YCbCr) image format you can imagine, but can also be used for other raw formats. Given the following assumptions:
 
 * The encoded format has at most 4 color components (including alpha).
 * Supported color spaces can be converted back to RGB using a 3x3 matrix.
 * Sample values are encoded using unorm values.
 
-If you have a raw format, that you would like us to support, but which is not possible to support under these assumptions, feel free to drop me a comment and I'll consider supporting it for a second version of the format.
+The primary goal of the library is to be able to encode all YUVA and RGBA raw images that are "out there", if you have another raw format, YUV, RGB or possibly another that could fit into this library without too much redesign. Feel free to drop me a comment and I'll consider supporting it for a second version of the format.
 
 ## Into the Details.
 
@@ -33,17 +33,54 @@ All multi-byte fields in the file format are encoded as BIG endian.
     uint8_t origin;          // Origin of image position of coordinate (0,0), may be either 0 (Upper left) or 1 (Lower left).
 
 
-    uint32_t width;          // Frame width, for YUV images this is the size in luma samples. (Even if the actual data has no luma channel)
-    uint32_t height;         // Frame height. For YUV images, height in luma samples
+    uint32_t width;          // Frame width, for YUV images this is the size in luma samples. (Even if the actual data has no luma channel).
+    uint32_t height;         // Frame height. For YUV images, height in luma samples.
     uint8_t n_planes;        // Number of separate planes. This decides how many plane descriptors follow.
 
     // Chroma siting information is primarily present for YUV images and other sub-sampled formats. 
     // It defines how many luma samples are present per chroma sample. e.g. YUV 4:2:0 will have wxh = 2x2.
-    uint8_t macro_px_w;      // Width of macro pixel   
-    uint8_t macro_px_h;
-    float u_x;
-    float u_y;
-    float v_x;
-    float v_y;
+    uint8_t macro_px_w;      // Width of macro pixel. 
+    uint8_t macro_px_h;      // Height of macro pixel.
+    float u_x;               // Horisontal position of the chroma siting of the U channel. Must be in the range [0.0, 1.0]
+    float u_y;               // Vertical siting position of U. Must be in [0.0, 1.0]  
+    float v_x;               // Horisontal siting position of V. Must be in [0.0, 1.0]  
+    float v_y;               // Vertical siting position of V. Must be in [0.0, 1.0]  
     
-    io_conversion_matrix conversion_matrix;
+    // Fields describing YUV to RGB color conversion
+    float rgb_to_yuv[9];     // 3x3 RGB -> YUV conversion coefficients matrix, row major order.
+    float yuv_to_rgb[9];     // 3x3 YUV -> RGB conversion coefficients matrix, row major order.
+
+    float y_range_min;       // Minimum value of Y channel, given an RGB value in [0.0, 1.0].  
+    float y_range_max;       // Maximum value of Y channel, given an RGB value in [0.0, 1.0].  
+    float u_range_min;       // Minimum value of U channel, given an RGB value in [0.0, 1.0].  
+    float u_range_max;       // Maximum value of U channel, given an RGB value in [0.0, 1.0].
+    float v_range_min;       // Minimum value of V channel, given an RGB value in [0.0, 1.0].
+    float v_range_max;       // Maximum value of V channel, given an RGB value in [0.0, 1.0].
+
+    // These values are here to support both 8.0, 8.2 and 8.8 bit unorm output values for narrow/studio range YUV images. In short it defines which values are the minimum and maximum values of each encoded sample.
+    // e.g. For bt601 studio range, the values for Y would be {16/255, 235/255} which is {0.062745098, 0.921568627}.
+    // Unless you are encoding very special formats or narrow range, just set minimum to 0.0 and max to 1.0.
+    float y_packed_range_min; 
+    float y_packed_range_max;
+    float u_packed_range_min; 
+    float u_packed_range_max;
+    float v_packed_range_min; 
+    float v_packed_range_max;
+
+That concludes the file header. I will create further wiki-pages detailing some of the issues especially around the encoding and packing of values. But this should do for now to understand a bit more of what information is encoded.
+
+## The Plane Descriptor
+
+After the frame header comes n_planes plane descriptors. These aim to describe the macroscopic view of your raw image. The idea is that if all you want to do is load a raw image to use it in an existing graphics library, all the information you need is encoded in these descriptors.
+
+    uint64_t offset_to_plane;  // Offset from the start of the raw data to this plane.
+    uint64_t plane_size;       // Size (in bytes) of the plane. 
+    uint32_t line_stride;      // The stride of a line of blocks (measured in bytes) in this plane.
+    uint32_t block_stride;     // The stride of a block of pixels (in bits) in this plane. 
+    uint8_t interleave_mode;   // Interleave mode, may be 0 (not interleaved), 1 (Line 0 then 2 then 4 ... then 1 then 3...), or 2 (Line 1 then 3 then 5 ... then 0 then 2...).
+
+## The Channel Descriptors
+
+The channel descriptors are here to encode the location of each sample on the bit level. The xyuv file format currently only supports samples encoded in unorm formats, that is as an unsigned integer where the largest value represents 1.0 and the lowest value represents 0.0. 
+
+NB, the attentive reader may notice that this can potentially collide for chroma planes, which typically have a range from roughly [-0.5, 0.5]  
