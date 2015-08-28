@@ -82,14 +82,24 @@ Arrays are contained in square brackets and values are separated by commas.
     [ { "a" : 1 }, {"b" : 2} ]
 
 ### subsampling_mode
+This field is **MANDATORY**.
 
-The _subsampling_mode_ block is a dictionary object consisting of two key-value pairs:
+The _subsampling_mode_ field is a dictionary object consisting of two key-value pairs:
 
     "subsampling_mode" : {
         "macro_px_w" : <int>,
         "macro_px_h" : <int>
     }
 
-This block is **MANDATORY**.
+If you are writing an RGB image format, simply set both values to 1.
 
-You need to think about the size and line stride of your image. The size is the number of bytes you need to store your plane in memory, and the line stride is the number of bytes from one line of pixels/blocks to the next.  
+### origin 
+This field is **MANDATORY**.
+
+The _origin_ field is a single string which may have one of the following values.
+
+* "upper_left" - Coordinate (0,0) is in the upper left hand corner of the image.
+* "lower_left" - Coordinate (0,0) is in the lower left hand corner of the image. 
+
+If the image is upper left it means that the first line of data in your raw buffer corresponds to the top row of pixels/blocks in your image.
+
