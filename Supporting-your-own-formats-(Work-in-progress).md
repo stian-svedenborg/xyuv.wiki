@@ -129,4 +129,4 @@ The planes field is an array of dictionaries describing a plane. The fields of e
          {...}
      ]
 
-`<minicalc>` values are strings that are interpreted using an internal tool in libxyuv. For a complete definition of the available syntax, please refer to the wiki page on [MiniCalc]
+`<minicalc>` values are strings that are interpreted using an internal tool in libxyuv. For a complete definition of the available syntax, please refer to the wiki page on 
