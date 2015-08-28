@@ -129,4 +129,8 @@ The planes field is an array of dictionaries describing a plane. The fields of e
          {...}
      ]
 
-`<minicalc>` values are strings that are interpreted using an internal tool in libxyuv. For a complete definition of the available syntax, please refer to the wiki page on 
+`<minicalc>` values are strings that are interpreted using an internal tool in libxyuv. For a complete definition of the available syntax, please refer to the wiki page on [Minicalc](https://github.com/stian-svedenborg/xyuv/wiki/Minicalc-Reference). An important note is that there are certain variables that are defined for the interpreter at various stages in the parsing of these fields:
+
+* Whilst interpreting "line_stride" the variable `base_offset` is available and set to the base offset of the current plane.
+* Whilst interpreting "plane_size" the variables `base_offset` and `line_stride` corresponding values of the current plane.
+* Whilst interpreting any minicalc field of subsequent planes, the base offset, line stride and plane size of the previous planes are made available under the variables `plane[N].base_offset`, `plane[N].line_stride` and `plane[N].plane_size` where N is an integer strictly less than the index of the current plane. 
