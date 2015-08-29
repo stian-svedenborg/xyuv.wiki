@@ -92,7 +92,7 @@ The root of a format template file is a dictionary that has a number of optional
 
 The mandatory fields are:
 
-* [origin]()
+* [origin](#origin)
 * [subsampling_mode]()
 * [planes]()
 * [y_block]()
