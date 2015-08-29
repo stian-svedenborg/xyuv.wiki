@@ -93,8 +93,8 @@ The root of a format template file is a dictionary that has a number of optional
 The mandatory fields are:
 
 * [origin](#origin)
-* [subsampling_mode]()
-* [planes]()
+* [subsampling_mode](#subsampling_mode)
+* [planes](#planes)
 * [y_block]()
 * [u_block]()
 * [v_block]()
@@ -102,8 +102,8 @@ The mandatory fields are:
 
 The optional fields are:
 
-* [fourcc]()
-* [licence]()
+* [fourcc](#fourcc)
+* [licence](#license)
 
 
 ### subsampling_mode
