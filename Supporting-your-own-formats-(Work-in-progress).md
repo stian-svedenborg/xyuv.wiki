@@ -86,6 +86,26 @@ Arrays are contained in square brackets and values are separated by commas.
     [ 1, 2, 3, 4, 5 ]
     [ { "a" : 1 }, {"b" : 2} ]
 
+## Format Template Structure
+
+The root of a format template file is a dictionary that has a number of optional and mandatory fields.
+
+The mandatory fields are:
+
+* [origin]()
+* [subsampling_mode]()
+* [planes]()
+* [y_block]()
+* [u_block]()
+* [v_block]()
+* [a_block]()
+
+The optional fields are:
+
+* [fourcc]()
+* [licence]()
+
+
 ### subsampling_mode
 This field is **MANDATORY**.
 
