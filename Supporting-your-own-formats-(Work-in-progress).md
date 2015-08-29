@@ -144,3 +144,77 @@ The planes field is an array of dictionaries describing a plane. The fields of e
 * Whilst interpreting "plane_size" the variables `base_offset` and `line_stride` corresponding values of the current plane.
 * Whilst interpreting any minicalc field of subsequent planes, the base offset, line stride and plane size of the previous planes are made available under the variables `plane[N].base_offset`, `plane[N].line_stride` and `plane[N].plane_size` where N is an integer strictly less than the index of the current plane.
 * In addition the following variables are available for all minicalc expressions in this field: `image_w`, `image_h`, `macro_px_w` and `macro_px_h`.
+
+### y_block, u_block, v_block and a_block
+
+The next piece of the format template is the channel descriptors named `y_block`, `u_block`, `v_block` and `a_block`. These all have the following structure, here illustrated by the `a_block`:
+
+    "a_block" : {
+        "block_w" : <int>,
+        "block_h" : <int>,
+        "samples" : [ <sample_descriptor>, ... ]
+    }
+
+The fields are:
+* `block_w`: The width of the block measured in this channel's samples (i.e. in the example over it is the width in alpha samples).
+* `block_h`: The height of the block measured in this channel's samples.
+* `samples`: A list of sample descriptors. The list must contain exactly `block_w` * `block_h` samples with sample.has_continuation == false. i.e. Every sample must be described.
+
+### Sample descriptor
+
+This descriptor is part of the channel block fields (`y_block`, `u_block`, `v_block` and `a_block`) and describe the location of the bits for a single sample (colour component value). 
+
+It is a requirement that all the bits in all samples must be within the same block, but may come from different planes. i.e. You cannot overflow the block stride listed in the plane descriptors.
+
+It has the following layout
+    {
+        "plane" : <int>,
+        "int_bits" : <int>,
+        "frac_bits" : <int>,
+        "offset" : <int>,
+        "has_continuation" : <bool>  # OPTIONAL 
+    }
+    
+The fields means the following.
+
+* `plane`: The plane this sample should be read from. 0-indexed.
+* `int_bits`: The number of integer bits in this sample. See definition of unorm values.
+* `frac_bits`: The number of fractional bits in this sample. See definition of unorm values.
+* `offset`: Offset from the least significant bit of the block to the least significant bit of this sample.
+* `has_continuation`: If true then this sample will be concatenated with the next. See section on continuation blocks below. If not present it will be set to false.
+
+#### Restrictions on Samples
+
+Sample descriptors are subject to the following constraints:
+* No two samples may overlap.
+* For continuation samples, all integer bits must be specified before any fractional bits. i.e. If a sample in a continuation sample chain reads a fractional bit, then no further integer bits may be read.
+
+**NB! Formats breaking any of these constraints will be rejected as invalid.**
+
+#### Continuation samples.
+
+XYUV supports splitting up samples in the same block, even across planes. What this means is that if you have an unorm 8.8 value, you can split it into as many pieces as you would like and spread those pieces around the block or even across planes.
+
+> An example:
+> Say we have an unorm 8.8 sample that we wish to store in a fancy manner. Let us take the 4 most significant integer bits and place on plane 0 and then place the remaining bits on plane 1. We would do this as follows:
+    "samples" : [
+        {
+            "plane" : 0,
+            "int_bits" : 4,
+            "frac_bits" : 0,
+            "offset" : 0,
+            "has_continuation" : true 
+        },
+        {
+            "plane" : 1,
+            "int_bits" : 4,
+            "frac_bits" : 8,
+            "offset" : 0,
+            "has_continuation" : false 
+        },
+        # ... Remaining samples
+    ]
+ 
+> These bits would now be concatenated before conversion takes place (or in the case of writing, split).
+
+You are allowed to split your samples any way you want, but make sure that none of the bits overlap.  
