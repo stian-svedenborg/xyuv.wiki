@@ -124,13 +124,23 @@ The planes field is an array of dictionaries describing a plane. The fields of e
              "line_stride"  : <minicalc>,
              "plane_size"   : <minicalc>,
              "block_stride" : <int>,
-             "interleave_pattern" : <"NO_INTERLEAVING"|"INTERLEAVE_1_3_5__0_2_4"|INTERLEAVE_0_2_4__1_3_5">
+             "interleave_pattern" : <"NO_INTERLEAVING"|"INTERLEAVE_0_2_4__1_3_5"|"INTERLEAVE_1_3_5__0_2_4">
          },
          {...}
      ]
+
+* `base_offset`: Offset into the raw data to the first byte that is part of the image. Measured in bytes.
+* `line_stride`: Stride in bytes from one line of pixels/block to the next. The line stride is always positive, even for images where origin is lower_left.
+* `plane_size`: Size in bytes of this plane.
+* `block_stride`: Size in **bits** of one block in this plane.
+* `interleave_pattern`: Interleave mode of the plane. Value may be one of:
+   * NO_INTERLEAVING: Lines are linear, line 0 before line 1 before line 2 etc.
+   * INTERLEAVE_0_2_4__1_3_5: Line 0 then 2 then 4 ... then 1 then 3 then 5 ...
+   * INTERLEAVE_1_3_5__0_2_4: Line 1 then 3 then 5 ... then 0 then 2 then 4 ...  
 
 `<minicalc>` values are strings that are interpreted using an internal tool in libxyuv. For a complete definition of the available syntax, please refer to the wiki page on [Minicalc](https://github.com/stian-svedenborg/xyuv/wiki/Minicalc-Reference). An important note is that there are certain variables that are defined for the interpreter at various stages in the parsing of these fields:
 
 * Whilst interpreting "line_stride" the variable `base_offset` is available and set to the base offset of the current plane.
 * Whilst interpreting "plane_size" the variables `base_offset` and `line_stride` corresponding values of the current plane.
-* Whilst interpreting any minicalc field of subsequent planes, the base offset, line stride and plane size of the previous planes are made available under the variables `plane[N].base_offset`, `plane[N].line_stride` and `plane[N].plane_size` where N is an integer strictly less than the index of the current plane. 
+* Whilst interpreting any minicalc field of subsequent planes, the base offset, line stride and plane size of the previous planes are made available under the variables `plane[N].base_offset`, `plane[N].line_stride` and `plane[N].plane_size` where N is an integer strictly less than the index of the current plane.
+* In addition the following variables are available for all minicalc expressions in this field: `image_w`, `image_h`, `macro_px_w` and `macro_px_h`.
