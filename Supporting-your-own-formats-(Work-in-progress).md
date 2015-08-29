@@ -116,7 +116,7 @@ If the image is upper left it means that the first line of data in your raw buff
 ### planes
 This field is **MANDATORY**.
 
-The planes field is an array of dictionaries describing a plane. The fields of each plane-dictionary are:
+The planes field is an array of dictionaries describing a plane:
 
      "planes" : [
          {
@@ -128,6 +128,8 @@ The planes field is an array of dictionaries describing a plane. The fields of e
          },
          {...}
      ]
+
+The fields of each plane-dictionary are:
 
 * `base_offset`: Offset into the raw data to the first byte that is part of the image. Measured in bytes.
 * `line_stride`: Stride in bytes from one line of pixels/block to the next. The line stride is always positive, even for images where origin is lower_left.
@@ -147,6 +149,8 @@ The planes field is an array of dictionaries describing a plane. The fields of e
 
 ### y_block, u_block, v_block and a_block
 
+This fields are all **MANDATORY**.
+
 The next piece of the format template is the channel descriptors named `y_block`, `u_block`, `v_block` and `a_block`. These all have the following structure, here illustrated by the `a_block`:
 
     "a_block" : {
@@ -160,13 +164,22 @@ The fields are:
 * `block_h`: The height of the block measured in this channel's samples.
 * `samples`: A list of sample descriptors. The list must contain exactly `block_w` * `block_h` samples with sample.has_continuation == false. i.e. Every sample must be described.
 
+When describing a format which lacks one or more channels, simply declare that the width and height are both 0 and an empty sample array.
+
+    "a_block" : {
+        "block_w" : 0,
+        "block_h" : 0,
+        "samples" : []
+    }
+
 ### Sample descriptor
 
 This descriptor is part of the channel block fields (`y_block`, `u_block`, `v_block` and `a_block`) and describe the location of the bits for a single sample (colour component value). 
 
 It is a requirement that all the bits in all samples must be within the same block, but may come from different planes. i.e. You cannot overflow the block stride listed in the plane descriptors.
 
-It has the following layout
+It has the following layout:
+
     {
         "plane" : <int>,
         "int_bits" : <int>,
@@ -175,7 +188,7 @@ It has the following layout
         "has_continuation" : <bool>  # OPTIONAL 
     }
     
-The fields means the following.
+The fields are:
 
 * `plane`: The plane this sample should be read from. 0-indexed.
 * `int_bits`: The number of integer bits in this sample. See definition of unorm values.
@@ -191,12 +204,13 @@ Sample descriptors are subject to the following constraints:
 
 **NB! Formats breaking any of these constraints will be rejected as invalid.**
 
-#### Continuation samples.
+#### Continuation Samples
 
 XYUV supports splitting up samples in the same block, even across planes. What this means is that if you have an unorm 8.8 value, you can split it into as many pieces as you would like and spread those pieces around the block or even across planes.
 
 > An example:
 > Say we have an unorm 8.8 sample that we wish to store in a fancy manner. Let us take the 4 most significant integer bits and place on plane 0 and then place the remaining bits on plane 1. We would do this as follows:
+
     "samples" : [
         {
             "plane" : 0,
