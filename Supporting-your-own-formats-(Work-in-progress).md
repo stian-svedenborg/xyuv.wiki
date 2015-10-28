@@ -16,7 +16,8 @@ The basic entities of a raw format are planes and blocks. A **plane** can be vie
 
 Once you have a concept of how many planes your image have you need to determine the **block** layout.
 
-In xyuv, each plane is divided into blocks. A **block** is a block of continuous bits which group together one or more pixels. Say for instance that you have a format like the one illustrated below: You divide your image into squares of 4x4 pixels. In memory, the pixels of one square is written before the pixels of the next. Such an image would have a block grouping together 16 pixels in a _block_.
+In xyuv, each plane is divided into blocks. A **block** is a block of continuous bits which group together one or more pixels. Say for instance that you have a format like the one illustrated below: You divide your image into squares of 4x4 pixels. In memory, the pixels of one square is written before the pixels of the next. Such an image would have a block grouping together 16 pixels in a _block_. 
+
 
 #### Advanced use of blocks
 
