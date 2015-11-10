@@ -109,5 +109,5 @@ Each sample descriptor describe where to read some bits from the target image. S
     bool has_continuation;     // If this is true, then the bits in this sample with be concatenated with the bits in the next sample. This effectively allows you to split bits inside a block (and even across planes).
     uint16_t offset;           // Offset to the least significant bit in the sample.
 
-A note on the offsets. Blocks in xyuv are BIG endian. That is, if you imagine the memory addresses flowing from left to right. An that a block starts at some point along this stream. Each sample offset is now the number of bits from the right-hand side of your block. i.e. from the least significant bit in the byte with the largest address.
+A note on the offsets. Blocks in xyuv are little endian. That is, if you imagine the memory addresses increasing from the right to the left (... 0x4, 0x3, 0x2, 0x1). Each sample offset is now the number of bits from the right-hand side of your block. i.e. from the least significant bit in the byte with the largest address.
 
