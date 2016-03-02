@@ -8,28 +8,30 @@ You may, however, also use xyuv to support your own formats, or simply formats t
 
 The first thing you need to know is that libxyuv is completely data-driven. What I mean by this is that you don't have to write any code to support a new raw pixel format. All you need to do is to create a text file called a _format template_ and xyuv will do the dirty work for you.
 
-### Planes and Blocks
+### Planes, Blocks and Block Reordering
 
 The basic entities of a raw format are planes and blocks. A **plane** can be viewed as a separate image which only encodes part of the colour information in your data. Most images have only one plane, but some have 2, 3 or even 4 planes. The xyuv file format supports up to 255 planes, but I wouldn't advise using all of them ;).
 
 > An example: The YUV format IMC1 have all Y samples stored first in memory, followed by all U samples and finally all V samples. Hence this is a three plane format.
 
-Once you have a concept of how many planes your image have you need to determine the **block** layout.
+Once you have a concept of how many planes your image have you need to determine layout of your **blocks**.
 
-In xyuv, each plane is divided into blocks. A **block** is a block of continuous bits which group together one or more pixels. Say for instance that you have a format like the one illustrated below: You divide your image into squares of 4x4 pixels. In memory, the pixels of one square is written before the pixels of the next. Such an image would have a block grouping together 16 pixels in a _block_. 
+In xyuv, each plane is divided into blocks. A **block** is a block of continuous bits which group together one or more pixels. Say for instance that you have an image in the [UYVY](http://www.fourcc.org/yuv.php#UYVY) YUV format. This is a single plane 4:2:2-subsampled yuv image as shown below.
+
+**TODO: Link image.**
+
+Each pair of 2 pixels is encoded as 32 bits (notice the little endian encoding), with V coming as the first byte, then Y1, then U, and finally Y0. This means that for this format, you will have one plane and a **block stride** of 32 bits.
+
+Furthermore notice that each channel has a different number of pixels encoded in this block. The Y channel has 2 pixels which map back to the original image as a 2x1 block of pixels. Whilst the U and V channels have only 1 pixel each. This mapping between the plane block and the "normal" image is specified in the **channel block** specified [below](#y_block-u_block-v_block-and-a_block). 
 
 
 #### Advanced use of blocks
 
-If you have both blocks and multiple planes things become a little more abstract: In xyuv the concept of blocks are shared across all planes. What I mean by this is that if you have 3 planes and have decided on a 4x4 block size, then all your planes would have 4x4 blocks. However, this does not mean that you have to store 16 samples on each plane...
+If you have both blocks and multiple planes things become a little more abstract: In xyuv the concept of **channel blocks** are shared across all planes. That is, if you have specified a **channel block** size of 2x2 for the Y channel, you may read one of the four samples from plane 0, then two from plane 1 and finally the last one from plane 2. In the extreme case you may even split a single pixel into it's individual bits and scatter these around as you please.
 
-To be slightly more clear let us look at IMC1 again. IMC1 is a 4:2:0 subsampled YUV image format. This means that the image is split into blocks of 2x2 pixels. This pixel-block consists of 4 Y samples, 1 U sample and 1 V sample. Each sample is 8 bits wide and the samples are split across 3 planes.
+The key limitation is that the plane's **block stride** and your **channel blocks** are intimately linked. As XYUV advances to the next channel block in your image, it will also advance to the next block in each of the planes. This means that you must fit all the bits from all the pixels in a **channel block** inside the **plane blocks**. You may not cross a plane block boundary.
 
-The first plane has all the Y samples, in such a way that block 0 comes before block 1 which comes before block 2 etc. in memory. Within each block the top row of Y samples are written before the bottom row. Thus in plane 0 (Y-plane) each block consists of 4 8-bit samples. The stride from one block to the next is thus 32 bits.
-
-The second and third plane are a bit different though. Here you only have one sample per block, so the layout is completely linear. Sample 0 comes before sample 1 which is before sample 2 etc... The stride from one block to the next is likewise only 8 bits.
-
-The lesson to learn is that a block is simultaneously two things, it is a macroscopic split of the pixels in an image, but it is also the layout of those pixels across the different planes in the raw data.   
+XYUV also supports reordering the plane blocks after encoding to create a more cache efficient layout. See here for more information. **TODO: ADD link**
 
 ### Sub-Sampling
 
@@ -37,12 +39,11 @@ Sub-sampling is a concept introduced by the YUV colour space. YUV (or more corre
 
 What is important for this section is that research has shown that the human eye is much more perceptive to changes in luminance (i.e. black-white) than to changes in chroma (colour). Engineers have taken advantage of this to create image formats with more luma information than chroma. They have done this using something called chroma sub-sampling.     
 
-The literature commonly expresses chroma sub-sampling through a number triplet like 4:4:4, 4:2:2, 4:2:0, 4:1:1 or 4:1:0. After looking at them for months on end I have yet to figure out a consistent way to think about them (no, the Wikipedia page is not much help either). So in the end I have completely scrapped the concept and will introduce a separate notation in this library.
+The literature commonly expresses chroma sub-sampling through a number triplet like 4:4:4, 4:2:2, 4:2:0, 4:1:1 or 4:1:0. After looking at them for months on end I have yet to figure out a consistent way to think about them (no, the Wikipedia page is not much help either). So in the end I have completely scrapped the concept and will use a different notation in this library.
 
-This brings to why this matters to you: XYUV expresses sub-sampling through something called macro-pixel. It means that we take a pair of U and V samples and group them together with all the corresponding luma samples.
+This brings us to why this matters to you: XYUV expresses sub-sampling through something called macro-pixel. It means that we take a pair of U and V samples and group them together with all the corresponding luma samples.
 In short this means that a subsampling mode is expressed with two integers, macro_px_w and macro_px_h. This specifies the layout of the luma samples that map to a single U/V pair.
  
-
 ## Defining Your Format 
 
 Now that we have the basics covered we need to define the actual pixel format file. The file is a regular text file, specified in what I like to call "JSON with line comments". i.e. You specify the format in JSON, but any line starting with a hash (#) will be ignored.
@@ -53,12 +54,9 @@ JSON definitions looks very much like Python definitions of the similar construc
 
 #### types
 
-A string is started and ended with single or double quotes:
+A string is started and ended with double quotes:
     
     "a string"
-    'another string'
-    """ a fancy string
-     which may even have line breaks"""
 
 Integers are written as regular numbers
     
@@ -104,7 +102,6 @@ The mandatory fields are:
 The optional fields are:
 
 * [fourcc](#fourcc)
-* [licence](#license)
 
 At the end of this page you will find a fully documented [example](#example-format-template).
 
