@@ -143,7 +143,13 @@ The planes field is an array of dictionaries describing a plane:
              "line_stride"  : <minicalc>,
              "plane_size"   : <minicalc>,
              "block_stride" : <int>,
-             "interleave_pattern" : <"NO_INTERLEAVING"|"INTERLEAVE_0_2_4__1_3_5"|"INTERLEAVE_1_3_5__0_2_4">
+             "interleave_pattern" : <"NO_INTERLEAVING"|"INTERLEAVE_0_2_4__1_3_5"|"INTERLEAVE_1_3_5__0_2_4">,
+             "block_order" : {
+                "mega_block_width"  : <int>,
+                "mega_block_height" : <int>,
+                "x_mask" : [ <int|"-">, ... ],
+                "y_mask" : [ <int|"-">, ... ]
+            }
          },
          {...}
      ]
@@ -154,10 +160,15 @@ The fields of each plane-dictionary are:
 * `line_stride`: Stride in bytes from one line of pixels/block to the next. The line stride is always positive, even for images where origin is lower_left.
 * `plane_size`: Size in bytes of this plane.
 * `block_stride`: Size in **bits** of one block in this plane.
-* `interleave_pattern`: Interleave mode of the plane. Value may be one of:
-   * NO_INTERLEAVING: Lines are linear, line 0 before line 1 before line 2 etc.
+* `interleave_pattern`: **Optional** Interleave mode of the plane. Value may be one of:
+   * NO_INTERLEAVING: Lines are linear, line 0 before line 1 before line 2 etc. This is the default.
    * INTERLEAVE_0_2_4__1_3_5: Line 0 then 2 then 4 ... then 1 then 3 then 5 ...
    * INTERLEAVE_1_3_5__0_2_4: Line 1 then 3 then 5 ... then 0 then 2 then 4 ...  
+* `block_order`: **Optional** Describing the reordering of the blocks in the plane, to be performed after encoding and before decoding.
+    * `mega_block_w` : Width of mega-block in **plane blocks** (default: 1).
+    * `mega_block_h` : Height of mega-block in **plane blocks** (default: 1).
+    * `x_mask` : Array describing a swizzling of bits from the x-coordinate of the block. See **TODO: LINK** for more information. "-" means that this target bit is always zero.
+    * `y_mask` : Array describing a swizzling of bits from the y-coordinate of the block. See **TODO: LINK** for more information. "-" means that this target bit is always zero.
 
 `<minicalc>` values are strings that are interpreted using an internal tool in libxyuv. For a complete definition of the available syntax, please refer to the wiki page on [Minicalc](https://github.com/stian-svedenborg/xyuv/wiki/Minicalc-Reference). An important note is that there are certain variables that are defined for the interpreter at various stages in the parsing of these fields:
 
@@ -168,7 +179,7 @@ The fields of each plane-dictionary are:
 
 ### y_block, u_block, v_block and a_block
 
-This fields are all **MANDATORY**.
+These fields are all **MANDATORY**.
 
 The next piece of the format template is the channel descriptors named `y_block`, `u_block`, `v_block` and `a_block`. These all have the following structure, here illustrated by the `a_block`:
 
