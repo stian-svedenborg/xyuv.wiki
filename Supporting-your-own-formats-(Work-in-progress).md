@@ -31,7 +31,7 @@ If you have both blocks and multiple planes things become a little more abstract
 
 The key limitation is that the plane's **block stride** and your **channel blocks** are intimately linked. As XYUV advances to the next channel block in your image, it will also advance to the next block in each of the planes. This means that you must fit all the bits from all the pixels in a **channel block** inside the **plane blocks**. You may not cross a plane block boundary.
 
-XYUV also supports reordering the plane blocks after encoding to create a more cache efficient layout. See here for more information. **TODO: ADD link**
+XYUV also supports reordering the plane blocks after encoding to create a more cache efficient layout. See [here](#advanced-supporting-reorderings-of-plane-blocks) for more information. 
 
 ### Sub-Sampling
 
@@ -215,8 +215,8 @@ The fields of each plane-dictionary are:
 * `block_order`: **Optional** Describing the reordering of the blocks in the plane, to be performed after encoding and before decoding.
     * `mega_block_w` : Width of mega-block in **plane blocks** (default: 1).
     * `mega_block_h` : Height of mega-block in **plane blocks** (default: 1).
-    * `x_mask` : Array describing a swizzling of bits from the x-coordinate of the block. See **TODO: LINK** for more information. "-" means that this target bit is always zero.
-    * `y_mask` : Array describing a swizzling of bits from the y-coordinate of the block. See **TODO: LINK** for more information. "-" means that this target bit is always zero.
+    * `x_mask` : Array describing a swizzling of bits from the x-coordinate of the block. See [here](#advanced-supporting-reorderings-of-plane-blocks) for more information. "-" means that this target bit is always zero.
+    * `y_mask` : Array describing a swizzling of bits from the y-coordinate of the block. See [here](#advanced-supporting-reorderings-of-plane-blocks) for more information. "-" means that this target bit is always zero.
 
 `<minicalc>` values are strings that are interpreted using an internal tool in libxyuv. For a complete definition of the available syntax, please refer to the wiki page on [Minicalc](https://github.com/stian-svedenborg/xyuv/wiki/Minicalc-Reference). An important note is that there are certain variables that are defined for the interpreter at various stages in the parsing of these fields:
 
