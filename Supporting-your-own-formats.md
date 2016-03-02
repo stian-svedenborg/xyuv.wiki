@@ -1,6 +1,6 @@
 # Supporting Your Own Formats
 
-libxyuv ships with support for a number of YUV formats. My goal is to support every non-compressed format listed at [fourcc.org](http://www.fourcc.org) (If anyone have any reference images they would like to share with me for that purpose, I would be much obliged). You may find that one of these fit your need. I will try to document each format supported here in due course.
+libxyuv ships with support for a number of YUV formats. My goal is to support every non-compressed format listed at [fourcc.org](http://www.fourcc.org) (If anyone has any reference images they would like to share with me for that purpose, I would be much obliged). You may find that one of these fit your need. I will try to document each format supported here in due course.
 
 You may, however, also use xyuv to support your own formats, or simply formats that are not listed at fourcc. There are a few ways to do that, but the easiest by far is to create a format template (and possibly chroma siting and conversion matrix templates as well).
 
