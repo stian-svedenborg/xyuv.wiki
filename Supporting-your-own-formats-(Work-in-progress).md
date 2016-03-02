@@ -43,6 +43,54 @@ The literature commonly expresses chroma sub-sampling through a number triplet l
 
 This brings us to why this matters to you: XYUV expresses sub-sampling through something called macro-pixel. It means that we take a pair of U and V samples and group them together with all the corresponding luma samples.
 In short this means that a subsampling mode is expressed with two integers, macro_px_w and macro_px_h. This specifies the layout of the luma samples that map to a single U/V pair.
+
+## Advanced: Supporting Reorderings of Plane Blocks.
+
+In some use cases it is beneficial to reorder the location of pixels in memory to something that is not linear. One example is textures used in 3D rendering, reordering the pixels will usually improve cache hit rates and help increase performance.
+
+XYUV supports reordering of pixels like this, under the following constraints:
+
+* Reorderings must be specified per **plane block**. 
+* Reorderings are specified per plane. (You may reorder plane 0 but not plane 1 for instance).
+* When calculating the line-stride of a plane, the image_w/image_h variables are padded to be aligned to a multiple of the mega_block_w/mega_block_h.
+
+To give an example, below is a block order descriptor for an RGBA8888 format swizzled using DirextX 12's [standard swizzle](https://msdn.microsoft.com/en-us/library/windows/desktop/dn770442(v=vs.85).aspx). 
+
+```
+"planes" : [
+        {
+            "base_offset"  : "0",
+            "line_stride"  : "image_w*32/8",
+            "plane_size"   : "line_stride*image_h",
+            "block_stride" : 32,
+            "interleave_pattern" : "NO_INTERLEAVING",
+            "block_order" : {
+                "mega_block_width"  : 128,
+                "mega_block_height" : 128,
+                "x_mask" : [   6, "-",   5, "-",     4, "-",   3, "-",     2, "-", "-", "-",      1,   0 ],
+                "y_mask" : [ "-",   6, "-",   5,   "-",   4, "-",   3,   "-",   2,   1,   0,    "-", "-" ]
+            }
+        }
+    ]
+```
+
+You will notice that the pattern given is slightly different than that of MSDN, this is because we specify the pattern per plane block, and not per byte as MSDN does.
+
+So how does this work, let us look at an arbitrary block which is the **x**'th block on the **y**'th line of blocks in the plane.
+
+First the bits from x (x_bits) are calculated using **x** and the **x_mask** as follows. Parsing x_mask from left to right: The most significant bit in the result is bit 6 from **x** then comes a zero, then bit 5 from **x** then zero, bit 4, zero, bit 3, zero, bit 2, zero, zero, zero, bit 1 and bit 0. 
+
+Likewise the bits from y (y_bits) are calculated to be:
+ zero,  bit 6 from **y**, zero,  bit 5, zero, bit 4, zero, bit 3, zero, bit 2, bit 1, bit 0, zero, zero.
+
+Finally the block offset is calculated as:
+offset = x_bits ^ y_bits; (x_bits XOR y_bits).
+
+Offset is now measured in plane blocks, so the actual new position of the block will be:
+new_x = offset % mega_block_width
+new_y = offset / mega_block_width
+
+Bit patterns must be constructed in such a way that all 0 <= **x** < mega_block_width and 0 <= **y** < mega_block_height results in an offset value that is < mega_block_width * mega_block_height.
  
 ## Defining Your Format 
 
