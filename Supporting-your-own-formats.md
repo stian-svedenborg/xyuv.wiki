@@ -12,9 +12,9 @@ The first thing you need to know is that libxyuv is completely data-driven. What
 
 The basic entities of a raw format are planes and blocks. A **plane** can be viewed as a separate image which only encodes part of the colour information in your data. Most images have only one plane, but some have 2, 3 or even 4 planes. The xyuv file format supports up to 255 planes, but I wouldn't advise using all of them ;).
 
-> An example: The YUV format IMC1 have all Y samples stored first in memory, followed by all U samples and finally all V samples. Hence this is a three plane format.
+> An example: The YUV format IMC1 has all Y samples stored first in memory, followed by all U samples and finally all V samples. Hence this is a three plane format.
 
-Once you have a concept of how many planes your image have you need to determine layout of your **blocks**.
+Once you have a concept of how many planes your image has, then you need to determine layout of your **blocks**.
 
 In xyuv, each plane is divided into blocks. A **block** is a block of continuous bits which group together one or more pixels. Say for instance that you have an image in the [UYVY](http://www.fourcc.org/yuv.php#UYVY) YUV format. This is a single plane 4:2:2-subsampled yuv image as shown below.
 
