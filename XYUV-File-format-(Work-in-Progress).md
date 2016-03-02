@@ -1,4 +1,4 @@
-# The XYUV File Format (Work in Progress)
+# The XYUV File Format Version 1
 
 The core feature of libxyuv is the xyuv file format. It is designed to be a format able to encode almost any YUV (YCbCr) image format you can imagine, but can also be used for other raw formats. Given the following assumptions:
 
@@ -80,6 +80,10 @@ After the frame header comes n_planes plane descriptors. These aim to describe t
     uint32_t line_stride;      // The stride of a line of blocks (measured in bytes) in this plane.
     uint32_t block_stride;     // The stride of a block of pixels (in bits) in this plane. 
     uint8_t interleave_mode;   // Interleave mode, may be 0 (not interleaved), 1 (Line 0 then 2 then 4 ... then 1 then 3...), or 2 (Line 1 then 3 then 5 ... then 0 then 2...).
+    uint32_t mega_block_width; // Width of mega block, must be 1 if no reordering
+    uint32_t mega_block_height;// Height of mega block, must be 1 if no reordering
+    uint8_t x_mask[32];        // x_mask, see create your own format documentation
+    uint8_t y_mask[32];        // x_mask, see create your own format documentation
 
 ## The Channel Descriptors
 
